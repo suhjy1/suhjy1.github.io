@@ -5,7 +5,7 @@ Prepare self-contained HTML posts for inline display on the site (no iframe).
 For every assets/posts/<slug>/index.html this writes, next to it:
   content.html  the post's <style> (rewritten so html/:root/body rules target the
                 shadow-DOM host and a .post-body wrapper), the <body> markup, and the
-                post's scripts as <script type="text/x-post"> (run later by the loader)
+                post's scripts as <script type="text/x-post"> (run later by the loader; body scripts keep their place)
   fonts.css     the post's @font-face rules (fonts must be declared at document level)
 and _includes/post-bodies/<slug>.html, the same content wrapped in {% raw %} so the post
 page can embed it at build time (declarative shadow DOM: readable without JavaScript).
@@ -61,8 +61,15 @@ def build(doc_path: Path):
     scoped = '\n'.join(process(rules, fonts))
     body_m = re.search(r'<body\b([^>]*)>([\s\S]*)</body>', s, re.I)
     body_attrs, body = (body_m.group(1), body_m.group(2)) if body_m else ('', s)
-    scripts = re.findall(r'<script\b(?![^>]*\bsrc=)[^>]*>([\s\S]*?)</script>', s, re.I)
-    body = re.sub(r'<script\b[\s\S]*?</script>', '', body, flags=re.I)
+    inline = r'<script\b(?![^>]*\bsrc=)[^>]*>([\s\S]*?)</script>'
+    # body scripts stay where they are (they may use document.currentScript.parentElement);
+    # scripts from <head> go at the end; external scripts are dropped
+    head = s[:body_m.start()] if body_m else ''
+    head_scripts = re.findall(inline, head, re.I)
+    n_body = len(re.findall(inline, body, re.I))
+    body = re.sub(inline, lambda m: f'<script type="text/x-post">{m.group(1)}</script>', body, flags=re.I)
+    body = re.sub(r'<script\b[^>]*\bsrc=[\s\S]*?</script>', '', body, flags=re.I)
+    scripts = head_scripts
     cls = re.search(r'class="([^"]*)"', body_attrs)
     wrap_cls = 'post-body' + (' ' + cls.group(1) if cls else '')
     content = (f'<style>{scoped}</style>\n<div class="{wrap_cls}">{body}</div>\n'
@@ -74,7 +81,7 @@ def build(doc_path: Path):
     inc.parent.mkdir(exist_ok=True)
     inc.write_text('{% raw %}' + content + '{% endraw %}', encoding='utf-8')
     (doc_path.parent / 'fonts.css').write_text('\n'.join(fonts) + '\n', encoding='utf-8')
-    return len(scoped), len(fonts), len(scripts)
+    return len(scoped), len(fonts), len(scripts) + n_body
 
 
 if __name__ == '__main__':

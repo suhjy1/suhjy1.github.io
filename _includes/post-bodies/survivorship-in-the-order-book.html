@@ -418,7 +418,6 @@ M834 80h400000v40h-400000z"></path></svg></span></span></span><span class="vlist
 </ul>
 <small class="note">Data: my recordings of Polymarket's public feeds, 29 October – 5 November 2026, and the public Polygon chain (97-day persistence test). Returns are before maker rebates. Wallets are not identified. Research only; no strategy here was traded with real money. Not investment advice.</small>
 </main>
-</div>
 <script type="text/x-post">
 function cv(n){return getComputedStyle(document.documentElement).getPropertyValue(n).trim();}
 function el(t,a){var e=document.createElementNS('http://www.w3.org/2000/svg',t);for(var k in a)e.setAttribute(k,a[k]);return e;}
@@ -464,5 +463,5 @@ var z=D.zoom, pts=[]; [].concat(z.win||[],z.lose||[],z.other||[],z.other2||[]).f
 lines('v6a',z.x,[{y:z.cl,c:'neu',dash:'5 4',step:1},{y:z.perp,c:'ink',w:1.8,step:1}],{T:44,ystep:50,yf:function(v){return '$'+v.toLocaleString();},xt:[0,1,2,3,4,5,6,7,8,9],xf:function(v){return '+'+v+' s';},vl:[[3.0,'']],bands:[[3.03,3.1,'next to exchange',1],[3.3,3.5,'home',0]]});
 lines('v6',z.x,[{y:z.ask,c:'neg',step:1,w:1.5},{y:z.bid,c:'pos',step:1,w:1.5}],{lo:0.3,hi:0.8,ystep:0.1,yf:function(v){return Math.round(v*100)+'¢';},xt:[0,1,2,3,4,5,6,7,8,9],xf:function(v){return '+'+v+' s';},vl:[[3.0,'']],bands:[[3.03,3.1,'next to exchange',1],[3.3,3.5,'home',0]],pts:pts,T:44});
  })();
-</script>
+</script></div>
 {% endraw %}

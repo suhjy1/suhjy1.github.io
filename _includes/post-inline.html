@@ -57,8 +57,10 @@
   ready.then(function () {
     var wrap = root.querySelector('.post-body') || root;
     /* the post's scripts were written for a whole page: point their document lookups at the shadow root */
+    var cur = null; /* the post script now running: stands in for document.currentScript */
     var fake = new Proxy(document, {
       get: function (t, p) {
+        if (p === 'currentScript') { return cur; }
         if (p === 'getElementById') { return function (i) { return root.getElementById(i); }; }
         if (p === 'querySelector') { return function (s) { return root.querySelector(s); }; }
         if (p === 'querySelectorAll') { return function (s) { return root.querySelectorAll(s); }; }
@@ -71,7 +73,9 @@
       }
     });
     root.querySelectorAll('script[type="text/x-post"]').forEach(function (s) {
+      cur = s;
       try { (new Function('document', s.textContent))(fake); } catch (e) { console.error('post script', e); }
+      cur = null;
     });
     /* in-page anchors: scroll the page to the target inside the post */
     root.querySelectorAll('a[href^="#"]').forEach(function (a) {
